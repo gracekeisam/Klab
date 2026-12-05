@@ -15,7 +15,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "A hands-on digital logic trainer: patch gates and 74-series chips, feed them a clock, and work through ten quests from a single switch to a running counter.",
+          "LogicLab allows users to learn about various logic gates through guided quests and build and test their own circuits on the virtual IC trainer kit and sandbox bench.",
       },
     ],
     links: [

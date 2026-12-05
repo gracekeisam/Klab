@@ -1,5 +1,6 @@
 {
-  "name": "base44-tanstack-app",
+  "name": "logic-lab",
+  "description": "LogicLab allows users to learn about various logic gates and test their own circuits on the virtual IC trainer kit and sandbox bench.",
   "private": true,
   "version": "0.0.0",
   "type": "module",
