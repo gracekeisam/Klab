@@ -3,12 +3,31 @@ import base44 from "@base44/vite-plugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
+
+const isVercel = Boolean(process.env.VERCEL);
+
+// Stub `cloudflare:workers` when building for non-Cloudflare targets (e.g. Vercel)
+// so Base44's managed error-capture.server.js bundles cleanly without edits.
+function cloudflareWorkersShim() {
+  const virtualId = "\0virtual:cloudflare-workers-shim";
+  return {
+    name: "cloudflare-workers-shim",
+    enforce: "pre",
+    resolveId(id) {
+      if (id === "cloudflare:workers") return virtualId;
+    },
+    load(id) {
+      if (id === virtualId) return "export const env = {}; export const waitUntil = () => {};";
+    },
+  };
+}
 
 // Every runtime dependency is bundled at startup, for the browser and the SSR worker: one first imported
 // mid-session makes Vite re-bundle, and a page rendered meanwhile on the server loads a second React.
 // Not listed: React itself, the TanStack Start/Router framework (its plugin bundles it) and build-time plugins.
-const NOT_PREBUNDLED = new Set(["react", "react-dom", "@base44/vite-plugin", "@tanstack/react-start", "@tanstack/react-router", "@tanstack/react-router-ssr-query", "tailwindcss-animate"]);
+const NOT_PREBUNDLED = new Set(["react", "react-dom", "@base44/vite-plugin", "@tanstack/react-start", "@tanstack/react-router", "@tanstack/react-router-ssr-query", "tailwindcss-animate", "nitro"]);
 const { dependencies } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 // The SDK's realtime transports: not direct dependencies, but app code importing one would otherwise be a new one.
 const SDK_TRANSPORTS = ["partysocket", "socket.io-client"];
@@ -40,9 +59,13 @@ export default defineConfig({
       analyticsTracker: true,
       visualEditAgent: true,
     }),
-    // No inspector: a restarted dev server would race the old one for port 9229 and crash.
-    cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false }),
-    tanstackStart({ srcDirectory: "src" }),
-    react(),
+    ...(isVercel
+      ? [cloudflareWorkersShim(), tanstackStart({ srcDirectory: "src" }), nitro(), react()]
+      : [
+          // No inspector: a restarted dev server would race the old one for port 9229 and crash.
+          cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false }),
+          tanstackStart({ srcDirectory: "src" }),
+          react(),
+        ]),
   ],
 });
