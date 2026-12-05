@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 42 32% 96%;
+    --foreground: 168 22% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 168 22% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 168 22% 11%;
+    --primary: 168 28% 12%;
+    --primary-foreground: 42 32% 96%;
+    --secondary: 42 20% 90%;
+    --secondary-foreground: 168 22% 11%;
+    --muted: 42 18% 91%;
+    --muted-foreground: 168 9% 40%;
+    --accent: 20 62% 47%;
+    --accent-foreground: 42 40% 97%;
+    --destructive: 0 65% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 42 15% 84%;
+    --input: 42 15% 84%;
+    --ring: 168 22% 11%;
+    --chart-1: 152 45% 45%;
+    --chart-2: 20 62% 52%;
+    --chart-3: 168 25% 30%;
+    --chart-4: 42 60% 60%;
+    --chart-5: 200 40% 45%;
+    --radius: 0.85rem;
+    --font-heading: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sidebar-background: 42 30% 94%;
+    --sidebar-foreground: 168 20% 20%;
+    --sidebar-primary: 168 28% 12%;
+    --sidebar-primary-foreground: 42 32% 96%;
+    --sidebar-accent: 42 20% 88%;
+    --sidebar-accent-foreground: 168 22% 11%;
+    --sidebar-border: 42 15% 84%;
+    --sidebar-ring: 168 22% 11%;
+
+    --board: 170 24% 7%;
+    --signal: 152 62% 63%;
+    --copper: 26 62% 60%;
+    --cream: 40 30% 90%;
+  }
+
+  .dark {
+    --background: 170 20% 8%;
+    --foreground: 42 25% 94%;
+    --card: 170 18% 11%;
+    --card-foreground: 42 25% 94%;
+    --popover: 170 18% 11%;
+    --popover-foreground: 42 25% 94%;
+    --primary: 42 25% 94%;
+    --primary-foreground: 170 20% 8%;
+    --secondary: 170 14% 17%;
+    --secondary-foreground: 42 25% 94%;
+    --muted: 170 14% 17%;
+    --muted-foreground: 42 10% 62%;
+    --accent: 20 62% 52%;
+    --accent-foreground: 170 20% 8%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 170 12% 20%;
+    --input: 170 12% 20%;
+    --ring: 42 25% 94%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: hsl(var(--accent) / 0.22);
+  }
+}
+
+@layer utilities {
+  .board-surface {
+    background-color: hsl(var(--board));
+    background-image: radial-gradient(circle at 1px 1px, hsl(var(--cream) / 0.13) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  .paper-grain {
+    background-image: radial-gradient(circle at 1px 1px, hsl(var(--foreground) / 0.07) 1px, transparent 0);
+    background-size: 18px 18px;
+  }
+
+  .flow-line {
+    stroke-dasharray: 5 9;
+    animation: flow 3.6s linear infinite;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+  }
+  .no-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--foreground) / 0.16);
+    border-radius: 99px;
+  }
+  .no-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -140;
+  }
+}
+
+@keyframes pin-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--copper) / 0.65); }
+  50% { box-shadow: 0 0 0 7px hsl(var(--copper) / 0); }
+}
+
+.pin-pending {
+  animation: pin-pulse 1.5s ease-out infinite;
+}
+
+@keyframes lamp-on {
+  from { opacity: 0.4; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
