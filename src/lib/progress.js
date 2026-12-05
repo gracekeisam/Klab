@@ -1,3 +1,5 @@
+import { QUESTS } from "./quests";
+
 const KEY = "logicquest.progress.v1";
 
 export function getSolved() {
@@ -22,7 +24,8 @@ export function markSolved(id) {
 }
 
 export function isUnlocked(quest) {
-  if (quest.n === 1) return true;
-  const prev = getSolved();
-  return prev.includes(quest.id) || quest.n === 2 ? true : prev.length > 0;
+  const index = QUESTS.findIndex((q) => q.id === quest.id);
+  if (index <= 0) return true;
+  const solved = getSolved();
+  return solved.includes(quest.id) || solved.includes(QUESTS[index - 1].id);
 }

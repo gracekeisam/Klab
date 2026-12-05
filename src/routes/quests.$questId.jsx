@@ -90,7 +90,10 @@ function QuestRunner({ quest }) {
   const check = () => {
     const r = checkQuest(quest, circuit.parts, circuit.wires);
     setResult(r);
-    if (r.ok) markSolved(quest.id);
+    if (r.ok) {
+      markSolved(quest.id);
+      setSolvedBefore(true);
+    }
   };
 
   const resetAll = () => {

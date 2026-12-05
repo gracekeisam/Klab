@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apply } from "./sim";
 
 let seq = 0;
@@ -18,6 +18,15 @@ export function useCircuit(starter = [], starterWires = []) {
 
   const ref = useRef(state);
   ref.current = state;
+  const pulseTimersRef = useRef(new Map());
+
+  useEffect(() => {
+    const timers = pulseTimersRef.current;
+    return () => {
+      for (const timerId of timers.values()) clearTimeout(timerId);
+      timers.clear();
+    };
+  }, []);
 
   const commit = useCallback((parts, wires) => {
     const result = apply(parts, wires);
@@ -83,18 +92,22 @@ export function useCircuit(starter = [], starterWires = []) {
 
   const pulse = useCallback(
     (id) => {
+      const existing = pulseTimersRef.current.get(id);
+      if (existing) clearTimeout(existing);
       const { parts, wires } = ref.current;
       commit(
         parts.map((p) => (p.id === id ? { ...p, value: 1 } : p)),
         wires,
       );
-      setTimeout(() => {
+      const timerId = setTimeout(() => {
+        pulseTimersRef.current.delete(id);
         const cur = ref.current;
         commit(
           cur.parts.map((p) => (p.id === id ? { ...p, value: 0 } : p)),
           cur.wires,
         );
       }, 240);
+      pulseTimersRef.current.set(id, timerId);
     },
     [commit],
   );

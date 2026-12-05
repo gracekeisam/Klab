@@ -51,6 +51,7 @@ function KitPage() {
 
   const insert = (index, type) => {
     const socket = SOCKETS[index];
+    setPending((cur) => (cur && cur.part === socket.id ? null : cur));
     if (!type) {
       circuit.replacePart(socket.id, null);
       return;

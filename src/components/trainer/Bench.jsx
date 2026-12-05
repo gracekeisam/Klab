@@ -22,14 +22,22 @@ export default function Bench({ circuit, palette, heightClass = "h-[560px]" }) {
 
   useEffect(() => {
     const onKey = (e) => {
+      if (e.key === "Escape") {
+        setSelected(null);
+        setPending(null);
+        return;
+      }
       if (!selected) return;
       if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
-        if (selected.kind === "part") removePart(selected.id);
-        else removeWire(selected.id);
+        if (selected.kind === "part") {
+          removePart(selected.id);
+          setPending((cur) => (cur && cur.part === selected.id ? null : cur));
+        } else {
+          removeWire(selected.id);
+        }
         setSelected(null);
       }
-      if (e.key === "Escape") setSelected(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -40,7 +48,9 @@ export default function Bench({ circuit, palette, heightClass = "h-[560px]" }) {
     const ox = (el ? el.scrollLeft : 0) + 40;
     const oy = (el ? el.scrollTop : 0) + 40;
     const def = PARTS[type];
-    const boxes = circuit.parts.map((p) => ({ x: p.x, y: p.y, w: PARTS[p.type].w, h: PARTS[p.type].h }));
+    const boxes = circuit.parts
+      .filter((p) => PARTS[p.type])
+      .map((p) => ({ x: p.x, y: p.y, w: PARTS[p.type].w, h: PARTS[p.type].h }));
     const free = (x, y) =>
       !boxes.some((o) => x < o.x + o.w + 14 && x + def.w + 14 > o.x && y < o.y + o.h + 14 && y + def.h + 14 > o.y);
 

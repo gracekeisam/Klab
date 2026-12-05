@@ -46,23 +46,25 @@ export function evaluate(parts, wires) {
 
   settle();
 
-  let edge = false;
-  for (const p of parts) {
-    const def = PARTS[p.type];
-    if (!def || !def.edges) continue;
-    for (const pinId of def.edges) {
-      const level = get(p.id, pinId);
-      const key = "_clk_" + pinId;
-      const prev = st[p.id][key] ?? 0;
-      if (level === 1 && prev === 0) {
-        def.edge({ get: (pin) => get(p.id, pin), state: st[p.id], pin: pinId });
-        edge = true;
+  for (let round = 0; round < 16; round++) {
+    let edge = false;
+    for (const p of parts) {
+      const def = PARTS[p.type];
+      if (!def || !def.edges) continue;
+      for (const pinId of def.edges) {
+        const level = get(p.id, pinId);
+        const key = "_clk_" + pinId;
+        const prev = st[p.id][key];
+        if (prev !== undefined && level === 1 && prev === 0) {
+          def.edge({ get: (pin) => get(p.id, pin), state: st[p.id], pin: pinId });
+          edge = true;
+        }
+        st[p.id][key] = level;
       }
-      st[p.id][key] = level;
     }
+    if (!edge) break;
+    settle();
   }
-
-  if (edge) settle();
 
   return { out, st };
 }

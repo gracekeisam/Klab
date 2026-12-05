@@ -194,6 +194,7 @@ export default function PanelBoard({ circuit, onInsert, pending, setPending }) {
                   onPointerDown={(e) => {
                     e.stopPropagation();
                     circuit.removeWire(wire.id);
+                    setHoverWire(null);
                   }}
                 >
                   <circle cx={wire.mx} cy={wire.my} r="9" fill="#dc4b3e" />

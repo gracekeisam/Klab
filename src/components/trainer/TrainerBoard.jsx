@@ -25,6 +25,7 @@ export default function TrainerBoard({ circuit, selected, setSelected, pending, 
   useEffect(() => {
     if (!drag) return;
     const move = (e) => {
+      if (!canvasRef.current) return;
       if (Math.abs(e.clientX - drag.startX) + Math.abs(e.clientY - drag.startY) > 4) {
         movedRef.current = true;
       }
@@ -165,6 +166,7 @@ export default function TrainerBoard({ circuit, selected, setSelected, pending, 
                   onPointerDown={(e) => {
                     e.stopPropagation();
                     circuit.removeWire(wire.id);
+                    setHoverWire(null);
                     setSelected(null);
                   }}
                 >
@@ -212,6 +214,7 @@ export default function TrainerBoard({ circuit, selected, setSelected, pending, 
               onPin={handlePin}
               onDelete={(id) => {
                 circuit.removePart(id);
+                setPending((cur) => (cur && cur.part === id ? null : cur));
                 setSelected(null);
               }}
             />

@@ -170,7 +170,7 @@ export const PARTS = {
   NOR: gate({ type: "NOR", name: "NOR", w: 104, h: 76, shape: "or", bubble: true, fn: NOR }),
   XOR: gate({ type: "XOR", name: "XOR", w: 104, h: 76, shape: "xor", fn: XOR }),
   XNOR: gate({ type: "XNOR", name: "XNOR", w: 104, h: 76, shape: "xor", bubble: true, fn: XNOR }),
-  NOT: gate({ type: "NOT", name: "NOT", w: 88, h: 64, shape: "not", fn: NOT, unary: true }),
+  NOT: gate({ type: "NOT", name: "NOT", w: 88, h: 64, shape: "not", bubble: true, fn: NOT, unary: true }),
 
   "7400": {
     ...dipChip({ type: "7400", name: "74LS00", sub: "QUAD NAND", specs: QUAD }),

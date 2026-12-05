@@ -4,7 +4,7 @@ import SiteHeader from "@/components/SiteHeader";
 import Bench from "@/components/trainer/Bench";
 import KitShowcase from "@/components/trainer/KitShowcase";
 import { useCircuit } from "@/components/trainer/useCircuit";
-import { ALL_TYPES } from "@/components/trainer/parts";
+import { ALL_TYPES, PARTS } from "@/components/trainer/parts";
 
 const KEY = "logicquest.bench.v1";
 
@@ -31,7 +31,14 @@ function TrainerPage() {
       const raw = window.localStorage.getItem(KEY);
       if (raw) {
         const data = JSON.parse(raw);
-        if (Array.isArray(data.parts)) load(data.parts, data.wires || []);
+        if (Array.isArray(data.parts)) {
+          const validParts = data.parts.filter((p) => p && typeof p.id === "string" && PARTS[p.type]);
+          const partIds = new Set(validParts.map((p) => p.id));
+          const validWires = Array.isArray(data.wires)
+            ? data.wires.filter((w) => w && w.from && w.to && partIds.has(w.from.part) && partIds.has(w.to.part))
+            : [];
+          load(validParts, validWires);
+        }
       }
     } catch {
       /* ignore a corrupt save */
