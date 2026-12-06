@@ -15,19 +15,36 @@ export function evaluate(parts, wires) {
 
   const byId = new Map(parts.map((p) => [p.id, p]));
 
-  const get = (partId, pinId, seen = new Set()) => {
-    const k = partId + ":" + pinId;
-    if (seen.has(k)) return 0;
-    const wire = byTarget.get(k);
-    if (!wire) {
-      const part = byId.get(partId);
-      const defaults = part ? pinDefaults(part.type) : null;
-      return defaults && defaults[pinId] !== undefined ? defaults[pinId] : 0;
+  const get = (partId, pinId) => {
+    const startKey = partId + ":" + pinId;
+    const seen = new Set([startKey]);
+    const queue = [startKey];
+    while (queue.length) {
+      const k = queue.shift();
+      for (const w of wires) {
+        const fromKey = w.from.part + ":" + w.from.pin;
+        const toKey = w.to.part + ":" + w.to.pin;
+        if (toKey === k) {
+          const v = out[w.from.part] ? out[w.from.part][w.from.pin] : undefined;
+          if (v !== undefined) return v;
+          if (!seen.has(fromKey)) {
+            seen.add(fromKey);
+            queue.push(fromKey);
+          }
+        } else if (fromKey === k && !seen.has(toKey)) {
+          const toPart = byId.get(w.to.part);
+          const toDef = toPart ? PARTS[toPart.type] : null;
+          const toPin = toDef ? toDef.pins.find((p) => p.id === w.to.pin) : null;
+          if (toPin && toPin.dir === "in") {
+            seen.add(toKey);
+            queue.push(toKey);
+          }
+        }
+      }
     }
-    const v = out[wire.from.part] ? out[wire.from.part][wire.from.pin] : undefined;
-    if (v !== undefined) return v;
-    seen.add(k);
-    return get(wire.from.part, wire.from.pin, seen);
+    const part = byId.get(partId);
+    const defaults = part ? pinDefaults(part.type) : null;
+    return defaults && defaults[pinId] !== undefined ? defaults[pinId] : 0;
   };
 
   const settle = () => {
