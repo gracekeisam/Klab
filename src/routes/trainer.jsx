@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import SiteHeader from "@/components/SiteHeader";
 import Bench from "@/components/trainer/Bench";
-import KitShowcase from "@/components/trainer/KitShowcase";
 import { useCircuit } from "@/components/trainer/useCircuit";
 import { ALL_TYPES, PARTS } from "@/components/trainer/parts";
 
@@ -88,8 +87,6 @@ function TrainerPage() {
             Quests →
           </Link>
         </div>
-
-        <KitShowcase />
       </div>
     </div>
   );

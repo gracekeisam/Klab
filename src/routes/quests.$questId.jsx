@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import SiteHeader from "@/components/SiteHeader";
 import Bench from "@/components/trainer/Bench";
-import KitShowcase from "@/components/trainer/KitShowcase";
 import { useCircuit } from "@/components/trainer/useCircuit";
 import { PARTS } from "@/components/trainer/parts";
 import { getQuest, nextQuest, QUESTS, CHAPTERS } from "@/lib/quests";
@@ -243,7 +242,6 @@ function QuestRunner({ quest }) {
               onReset={resetAll}
               resetTick={resetTick}
             />
-            <KitShowcase />
           </div>
         </div>
       </div>
