@@ -15,22 +15,83 @@ function pinPos(part, pinId) {
   return { x: part.x + pin.x, y: part.y + pin.y, side: pin.x <= def.w / 2 ? -1 : 1 };
 }
 
-function wirePath(a, b) {
+function wireRoute(a, b) {
   const stub = 16;
   const ax = a.x + a.side * stub;
   const dy = b.y - a.y;
-  if (Math.abs(dy) < 1.5) return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+  if (Math.abs(dy) < 1.5) {
+    return {
+      d: `M ${a.x} ${a.y} L ${b.x} ${b.y}`,
+      mx: (a.x + b.x) / 2,
+      my: (a.y + b.y) / 2,
+    };
+  }
   const sx = b.x > ax ? 1 : -1;
   const sy = dy > 0 ? 1 : -1;
   const r = Math.min(11, Math.abs(b.x - ax) / 2, Math.abs(dy) / 2);
-  return [
-    `M ${a.x} ${a.y}`,
-    `L ${ax - a.side * r} ${a.y}`,
-    `Q ${ax} ${a.y} ${ax} ${a.y + sy * r}`,
-    `L ${ax} ${b.y - sy * r}`,
-    `Q ${ax} ${b.y} ${ax + sx * r} ${b.y}`,
-    `L ${b.x} ${b.y}`,
+
+  const p0 = [a.x, a.y];
+  const p1 = [ax - a.side * r, a.y];
+  const c1 = [ax, a.y];
+  const p2 = [ax, a.y + sy * r];
+  const p3 = [ax, b.y - sy * r];
+  const c2 = [ax, b.y];
+  const p4 = [ax + sx * r, b.y];
+  const p5 = [b.x, b.y];
+
+  const d = [
+    `M ${p0[0]} ${p0[1]}`,
+    `L ${p1[0]} ${p1[1]}`,
+    `Q ${c1[0]} ${c1[1]} ${p2[0]} ${p2[1]}`,
+    `L ${p3[0]} ${p3[1]}`,
+    `Q ${c2[0]} ${c2[1]} ${p4[0]} ${p4[1]}`,
+    `L ${p5[0]} ${p5[1]}`,
   ].join(" ");
+
+  // Sample the actual routed path so the delete button always sits directly on the wire.
+  const pts = [p0, p1];
+  const pushQuad = (q0, qc, q1) => {
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8;
+      const u = 1 - t;
+      pts.push([
+        u * u * q0[0] + 2 * u * t * qc[0] + t * t * q1[0],
+        u * u * q0[1] + 2 * u * t * qc[1] + t * t * q1[1],
+      ]);
+    }
+  };
+  pushQuad(p1, c1, p2);
+  pts.push(p3);
+  pushQuad(p3, c2, p4);
+  pts.push(p5);
+
+  let total = 0;
+  const segs = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    segs.push(len);
+    total += len;
+  }
+
+  let target = total / 2;
+  let mx = (a.x + b.x) / 2;
+  let my = (a.y + b.y) / 2;
+  for (let i = 0; i < segs.length; i++) {
+    const len = segs[i];
+    if (target <= len && len > 0) {
+      const k = target / len;
+      mx = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k;
+      my = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k;
+      break;
+    }
+    target -= len;
+  }
+
+  return { d, mx, my };
+}
+
+function wirePath(a, b) {
+  return wireRoute(a, b).d;
 }
 
 export default function PanelBoard({ circuit, onInsert, pending, setPending }) {
@@ -80,12 +141,13 @@ export default function PanelBoard({ circuit, onInsert, pending, setPending }) {
       if (!from || !to) return null;
       const a = pinPos(from, wire.from.pin);
       const b = pinPos(to, wire.to.pin);
+      const { d, mx, my } = wireRoute(a, b);
       return {
         id: wire.id,
-        d: wirePath(a, b),
+        d,
         high: (out[from.id] ? out[from.id][wire.from.pin] : 0) === 1,
-        mx: (a.x + b.x) / 2,
-        my: (a.y + b.y) / 2,
+        mx,
+        my,
       };
     })
     .filter(Boolean)

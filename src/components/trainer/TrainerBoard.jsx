@@ -9,9 +9,19 @@ function pinPos(part, pinId) {
   return { x: part.x + pin.x, y: part.y + pin.y, side: pin.x <= def.w / 2 ? -1 : 1 };
 }
 
-function wirePath(a, b) {
+function wireRoute(a, b) {
   const dx = Math.max(46, Math.abs(b.x - a.x) * 0.45);
-  return `M ${a.x} ${a.y} C ${a.x + a.side * dx} ${a.y} ${b.x + b.side * dx} ${b.y} ${b.x} ${b.y}`;
+  const c1x = a.x + a.side * dx;
+  const c2x = b.x + b.side * dx;
+  return {
+    d: `M ${a.x} ${a.y} C ${c1x} ${a.y} ${c2x} ${b.y} ${b.x} ${b.y}`,
+    mx: 0.125 * a.x + 0.375 * c1x + 0.375 * c2x + 0.125 * b.x,
+    my: 0.5 * (a.y + b.y),
+  };
+}
+
+function wirePath(a, b) {
+  return wireRoute(a, b).d;
 }
 
 export default function TrainerBoard({ circuit, selected, setSelected, pending, setPending }) {
@@ -129,12 +139,10 @@ export default function TrainerBoard({ circuit, selected, setSelected, pending, 
           if (!from || !to) return null;
           const a = pinPos(from, wire.from.pin);
           const b = pinPos(to, wire.to.pin);
-          const d = wirePath(a, b);
+          const { d, mx, my } = wireRoute(a, b);
           const high = (out[from.id] ? out[from.id][wire.from.pin] : 0) === 1;
           const isSel = selected && selected.kind === "wire" && selected.id === wire.id;
           const showDelete = hoverWire === wire.id || isSel;
-          const mx = (a.x + b.x) / 2;
-          const my = (a.y + b.y) / 2;
           return (
             <g
               key={wire.id}
