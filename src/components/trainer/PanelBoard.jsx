@@ -15,79 +15,99 @@ function pinPos(part, pinId) {
   return { x: part.x + pin.x, y: part.y + pin.y, side: pin.x <= def.w / 2 ? -1 : 1 };
 }
 
-function wireRoute(a, b) {
+function wireRoute(a, b, cards = []) {
   const stub = 16;
   const ax = a.x + a.side * stub;
   const dy = b.y - a.y;
-  if (Math.abs(dy) < 1.5) {
-    return {
-      d: `M ${a.x} ${a.y} L ${b.x} ${b.y}`,
-      mx: (a.x + b.x) / 2,
-      my: (a.y + b.y) / 2,
-    };
-  }
-  const sx = b.x > ax ? 1 : -1;
-  const sy = dy > 0 ? 1 : -1;
-  const r = Math.min(11, Math.abs(b.x - ax) / 2, Math.abs(dy) / 2);
 
-  const p0 = [a.x, a.y];
-  const p1 = [ax - a.side * r, a.y];
-  const c1 = [ax, a.y];
-  const p2 = [ax, a.y + sy * r];
-  const p3 = [ax, b.y - sy * r];
-  const c2 = [ax, b.y];
-  const p4 = [ax + sx * r, b.y];
-  const p5 = [b.x, b.y];
-
-  const d = [
-    `M ${p0[0]} ${p0[1]}`,
-    `L ${p1[0]} ${p1[1]}`,
-    `Q ${c1[0]} ${c1[1]} ${p2[0]} ${p2[1]}`,
-    `L ${p3[0]} ${p3[1]}`,
-    `Q ${c2[0]} ${c2[1]} ${p4[0]} ${p4[1]}`,
-    `L ${p5[0]} ${p5[1]}`,
-  ].join(" ");
-
-  // Sample the actual routed path so the delete button always sits directly on the wire.
-  const pts = [p0, p1];
-  const pushQuad = (q0, qc, q1) => {
-    for (let i = 1; i <= 8; i++) {
-      const t = i / 8;
-      const u = 1 - t;
-      pts.push([
-        u * u * q0[0] + 2 * u * t * qc[0] + t * t * q1[0],
-        u * u * q0[1] + 2 * u * t * qc[1] + t * t * q1[1],
-      ]);
+  const sampleLine = (pts, pFrom, pTo) => {
+    const dist = Math.hypot(pTo[0] - pFrom[0], pTo[1] - pFrom[1]);
+    const steps = Math.max(1, Math.ceil(dist / 8));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      pts.push([pFrom[0] + (pTo[0] - pFrom[0]) * t, pFrom[1] + (pTo[1] - pFrom[1]) * t]);
     }
   };
-  pushQuad(p1, c1, p2);
-  pts.push(p3);
-  pushQuad(p3, c2, p4);
-  pts.push(p5);
+
+  let d;
+  const pts = [[a.x, a.y]];
+
+  if (Math.abs(dy) < 1.5) {
+    d = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+    sampleLine(pts, [a.x, a.y], [b.x, b.y]);
+  } else {
+    const sx = b.x > ax ? 1 : -1;
+    const sy = dy > 0 ? 1 : -1;
+    const r = Math.min(11, Math.abs(b.x - ax) / 2, Math.abs(dy) / 2);
+
+    const p0 = [a.x, a.y];
+    const p1 = [ax - a.side * r, a.y];
+    const c1 = [ax, a.y];
+    const p2 = [ax, a.y + sy * r];
+    const p3 = [ax, b.y - sy * r];
+    const c2 = [ax, b.y];
+    const p4 = [ax + sx * r, b.y];
+    const p5 = [b.x, b.y];
+
+    d = [
+      `M ${p0[0]} ${p0[1]}`,
+      `L ${p1[0]} ${p1[1]}`,
+      `Q ${c1[0]} ${c1[1]} ${p2[0]} ${p2[1]}`,
+      `L ${p3[0]} ${p3[1]}`,
+      `Q ${c2[0]} ${c2[1]} ${p4[0]} ${p4[1]}`,
+      `L ${p5[0]} ${p5[1]}`,
+    ].join(" ");
+
+    const pushQuad = (q0, qc, q1) => {
+      for (let i = 1; i <= 8; i++) {
+        const t = i / 8;
+        const u = 1 - t;
+        pts.push([
+          u * u * q0[0] + 2 * u * t * qc[0] + t * t * q1[0],
+          u * u * q0[1] + 2 * u * t * qc[1] + t * t * q1[1],
+        ]);
+      }
+    };
+
+    sampleLine(pts, p0, p1);
+    pushQuad(p1, c1, p2);
+    sampleLine(pts, p2, p3);
+    pushQuad(p3, c2, p4);
+    sampleLine(pts, p4, p5);
+  }
 
   let total = 0;
-  const segs = [];
+  const dists = [0];
   for (let i = 0; i < pts.length - 1; i++) {
-    const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
-    segs.push(len);
-    total += len;
+    total += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    dists.push(total);
   }
 
-  let target = total / 2;
-  let mx = (a.x + b.x) / 2;
-  let my = (a.y + b.y) / 2;
-  for (let i = 0; i < segs.length; i++) {
-    const len = segs[i];
-    if (target <= len && len > 0) {
-      const k = target / len;
-      mx = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k;
-      my = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k;
-      break;
+  const isCovered = (x, y) =>
+    cards.some((c) => x >= c.x - 4 && x <= c.x + c.w + 4 && y >= c.y - 4 && y <= c.y + c.h + 4);
+
+  const half = total / 2;
+  let best = null;
+  let bestScore = Infinity;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i];
+    if (isCovered(x, y)) continue;
+    const score = Math.abs(dists[i] - half);
+    if (score < bestScore) {
+      bestScore = score;
+      best = pts[i];
     }
-    target -= len;
   }
 
-  return { d, mx, my };
+  if (!best) {
+    let idx = 0;
+    for (let i = 0; i < dists.length; i++) {
+      if (Math.abs(dists[i] - half) < Math.abs(dists[idx] - half)) idx = i;
+    }
+    best = pts[idx];
+  }
+
+  return { d, mx: best[0], my: best[1] };
 }
 
 function wirePath(a, b) {
@@ -134,6 +154,10 @@ export default function PanelBoard({ circuit, onInsert, pending, setPending }) {
 
   const pendingPart = pending ? byId.get(pending.part) : null;
 
+  const cards = parts
+    .filter((p) => PARTS[p.type])
+    .map((p) => ({ x: p.x, y: p.y, w: PARTS[p.type].w, h: PARTS[p.type].h }));
+
   const routed = wires
     .map((wire) => {
       const from = byId.get(wire.from.part);
@@ -141,7 +165,7 @@ export default function PanelBoard({ circuit, onInsert, pending, setPending }) {
       if (!from || !to) return null;
       const a = pinPos(from, wire.from.pin);
       const b = pinPos(to, wire.to.pin);
-      const { d, mx, my } = wireRoute(a, b);
+      const { d, mx, my } = wireRoute(a, b, cards);
       return {
         id: wire.id,
         d,
@@ -229,7 +253,7 @@ export default function PanelBoard({ circuit, onInsert, pending, setPending }) {
                 d={wire.d}
                 fill="none"
                 stroke="transparent"
-                strokeWidth="14"
+                strokeWidth="18"
                 style={{ pointerEvents: "stroke", cursor: "pointer" }}
               />
               <path
