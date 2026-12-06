@@ -17,7 +17,7 @@ export default function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link to="/" className="group flex items-center gap-3">
           <LogoMark />
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.26em]">
+          <span className="font-mono text-lg font-bold uppercase tracking-[0.22em]">
             KLAB
           </span>
         </Link>
