@@ -100,6 +100,9 @@ export default function TrainerBoard({ circuit, selected, setSelected, pending, 
           setPending(null);
           return;
         }
+        circuit.connect({ part: pending.part, pin: pending.pin }, { part: part.id, pin: pin.id });
+        setPending(null);
+        return;
       }
       setPending({ part: part.id, pin: pin.id, dir: pin.dir });
       return;

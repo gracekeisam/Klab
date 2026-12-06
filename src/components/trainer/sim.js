@@ -15,15 +15,19 @@ export function evaluate(parts, wires) {
 
   const byId = new Map(parts.map((p) => [p.id, p]));
 
-  const get = (partId, pinId) => {
-    const wire = byTarget.get(partId + ":" + pinId);
+  const get = (partId, pinId, seen = new Set()) => {
+    const k = partId + ":" + pinId;
+    if (seen.has(k)) return 0;
+    const wire = byTarget.get(k);
     if (!wire) {
       const part = byId.get(partId);
       const defaults = part ? pinDefaults(part.type) : null;
       return defaults && defaults[pinId] !== undefined ? defaults[pinId] : 0;
     }
     const v = out[wire.from.part] ? out[wire.from.part][wire.from.pin] : undefined;
-    return v === undefined ? 0 : v;
+    if (v !== undefined) return v;
+    seen.add(k);
+    return get(wire.from.part, wire.from.pin, seen);
   };
 
   const settle = () => {

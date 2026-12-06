@@ -151,6 +151,9 @@ export default function PanelBoard({ circuit, onInsert, pending, setPending }) {
           setPending(null);
           return;
         }
+        circuit.connect({ part: pending.part, pin: pending.pin }, { part: part.id, pin: pin.id });
+        setPending(null);
+        return;
       }
       setPending({ part: part.id, pin: pin.id, dir: pin.dir });
       return;
