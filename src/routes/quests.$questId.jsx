@@ -13,7 +13,7 @@ export const Route = createFileRoute("/quests/$questId")({
     const quest = getQuest(params.questId);
     return {
       meta: [
-        { title: `${quest ? quest.title : "Quest"} — Logic Quest` },
+        { title: `${quest ? quest.title : "Quest"} — KLAB` },
         { name: "description", content: quest ? quest.brief : "A digital logic quest." },
       ],
     };

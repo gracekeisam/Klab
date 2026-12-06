@@ -11,11 +11,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Logic Quest — Digital Trainer Kit" },
+      { title: "KLAB — Digital Trainer Kit" },
       {
         name: "description",
         content:
-          "LogicLab allows users to learn about various logic gates through guided quests and build and test their own circuits on the virtual IC trainer kit and sandbox bench.",
+          "KLAB allows users to learn about various logic gates through guided quests and build and test their own circuits on the virtual IC trainer kit and sandbox bench.",
       },
     ],
     links: [

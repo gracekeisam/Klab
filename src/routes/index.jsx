@@ -11,11 +11,11 @@ import { QUESTS } from "@/lib/quests";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Logic Quest — Digital Trainer Kit" },
+      { title: "KLAB — Digital Trainer Kit" },
       {
         name: "description",
         content:
-          "LogicLab allows users to learn about various logic gates through guided quests and build and test their own circuits on the virtual IC trainer kit and sandbox bench.",
+          "KLAB allows users to learn about various logic gates through guided quests and build and test their own circuits on the virtual IC trainer kit and sandbox bench.",
       },
     ],
   }),

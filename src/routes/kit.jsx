@@ -9,7 +9,7 @@ import { SOCKETS, panelStarter } from "@/components/trainer/panel";
 export const Route = createFileRoute("/kit")({
   head: () => ({
     meta: [
-      { title: "IC Trainer — Logic Quest" },
+      { title: "IC Trainer — KLAB" },
       {
         name: "description",
         content:

@@ -10,7 +10,7 @@ const KEY = "logicquest.bench.v1";
 export const Route = createFileRoute("/trainer")({
   head: () => ({
     meta: [
-      { title: "The Bench — Logic Quest" },
+      { title: "The Bench — KLAB" },
       {
         name: "description",
         content: "A free digital logic sandbox: every gate, every chip, clocks, counters and a hex display.",

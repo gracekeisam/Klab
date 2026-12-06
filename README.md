@@ -1,6 +1,6 @@
-# LogicLab — Digital Logic Trainer
+# KLAB — Digital Logic Trainer
 
-LogicLab allows users to learn about various logic gates through interactive quests and build and test their own circuits on the virtual IC trainer kit and free sandbox bench. Built with **TanStack Start**, **React 19**, and **Tailwind CSS**.
+KLAB allows users to learn about various logic gates through interactive quests and build and test their own circuits on the virtual IC trainer kit and free sandbox bench. Built with **TanStack Start**, **React 19**, and **Tailwind CSS**.
 
 ## Features
 
