@@ -20,13 +20,12 @@ export function useCircuit(starter = [], starterWires = []) {
   ref.current = state;
   const pulseTimersRef = useRef(new Map());
 
-  useEffect(() => {
-    const timers = pulseTimersRef.current;
-    return () => {
-      for (const timerId of timers.values()) clearTimeout(timerId);
-      timers.clear();
-    };
+  const clearPulseTimers = useCallback(() => {
+    for (const timerId of pulseTimersRef.current.values()) clearTimeout(timerId);
+    pulseTimersRef.current.clear();
   }, []);
+
+  useEffect(() => clearPulseTimers, [clearPulseTimers]);
 
   const commit = useCallback((parts, wires) => {
     const result = apply(parts, wires);
@@ -62,6 +61,11 @@ export function useCircuit(starter = [], starterWires = []) {
 
   const removePart = useCallback(
     (id) => {
+      const existing = pulseTimersRef.current.get(id);
+      if (existing) {
+        clearTimeout(existing);
+        pulseTimersRef.current.delete(id);
+      }
       const { parts, wires } = ref.current;
       commit(
         parts.filter((p) => p.id !== id),
@@ -122,16 +126,26 @@ export function useCircuit(starter = [], starterWires = []) {
   }, [commit]);
 
   const resetState = useCallback(() => {
-    const { parts, wires } = ref.current;
+    clearPulseTimers();
+    const { parts } = ref.current;
     commit(
       parts.map((p) => ({ ...p, value: 0, st: {} })),
-      wires,
+      [],
     );
-  }, [commit]);
+  }, [clearPulseTimers, commit]);
 
-  const clear = useCallback(() => commit([], []), [commit]);
+  const clear = useCallback(() => {
+    clearPulseTimers();
+    commit([], []);
+  }, [clearPulseTimers, commit]);
 
-  const load = useCallback((parts, wires) => commit(parts, wires), [commit]);
+  const load = useCallback(
+    (parts, wires) => {
+      clearPulseTimers();
+      commit(parts, wires);
+    },
+    [clearPulseTimers, commit],
+  );
 
   const replacePart = useCallback(
     (id, spec) => {

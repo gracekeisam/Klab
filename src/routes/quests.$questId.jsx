@@ -80,6 +80,7 @@ function QuestRunner({ quest }) {
   const [result, setResult] = useState(null);
   const [showHint, setShowHint] = useState(false);
   const [solvedBefore, setSolvedBefore] = useState(false);
+  const [resetTick, setResetTick] = useState(0);
   const next = nextQuest(quest.id);
 
   useEffect(() => {
@@ -102,6 +103,7 @@ function QuestRunner({ quest }) {
       [],
     );
     setResult(null);
+    setResetTick((n) => n + 1);
   };
 
   return (
@@ -234,7 +236,13 @@ function QuestRunner({ quest }) {
           </aside>
 
           <div className="min-w-0">
-            <Bench circuit={circuit} palette={quest.parts} heightClass="h-[520px] lg:h-[calc(100vh-232px)]" />
+            <Bench
+              circuit={circuit}
+              palette={quest.parts}
+              heightClass="h-[520px] lg:h-[calc(100vh-232px)]"
+              onReset={resetAll}
+              resetTick={resetTick}
+            />
             <KitShowcase />
           </div>
         </div>

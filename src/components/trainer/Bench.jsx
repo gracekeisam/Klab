@@ -5,7 +5,7 @@ import { PARTS } from "./parts";
 
 const SPEEDS = [1, 2, 4, 8];
 
-export default function Bench({ circuit, palette, heightClass = "h-[560px]" }) {
+export default function Bench({ circuit, palette, heightClass = "h-[560px]", onReset, resetTick = 0 }) {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(2);
   const [selected, setSelected] = useState(null);
@@ -13,6 +13,13 @@ export default function Bench({ circuit, palette, heightClass = "h-[560px]" }) {
   const scrollRef = useRef(null);
 
   const { toggleClocks, removePart, removeWire, clear, resetState } = circuit;
+
+  useEffect(() => {
+    if (!resetTick) return;
+    setRunning(false);
+    setSelected(null);
+    setPending(null);
+  }, [resetTick]);
 
   useEffect(() => {
     if (!running) return;
@@ -123,8 +130,11 @@ export default function Bench({ circuit, palette, heightClass = "h-[560px]" }) {
           </button>
           <button
             onClick={() => {
-              resetState();
+              if (onReset) onReset();
+              else resetState();
               setRunning(false);
+              setSelected(null);
+              setPending(null);
             }}
             className="rounded-lg border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/60 transition hover:text-white"
           >

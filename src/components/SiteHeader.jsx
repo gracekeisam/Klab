@@ -29,12 +29,6 @@ export default function SiteHeader() {
             Quests
           </Link>
           <Link
-            to="/kit"
-            className="hidden rounded-full px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition hover:text-foreground sm:block"
-          >
-            Kit
-          </Link>
-          <Link
             to="/trainer"
             className="hidden rounded-full px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition hover:text-foreground sm:block"
           >

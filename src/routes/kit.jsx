@@ -66,6 +66,17 @@ function KitPage() {
     });
   };
 
+  const resetAll = () => {
+    const fresh = panelStarter();
+    circuit.load(
+      fresh.parts.map((p, i) => ({ value: 0, st: {}, ...p, id: p.id || `s${i}` })),
+      fresh.wires,
+    );
+    lastRef.current = {};
+    setPending(null);
+    setRunning(false);
+  };
+
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -97,10 +108,7 @@ function KitPage() {
             {running ? "Stop clocks" : "Run clocks"}
           </button>
           <button
-            onClick={() => {
-              circuit.resetState();
-              setRunning(false);
-            }}
+            onClick={resetAll}
             className="rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition hover:text-foreground"
           >
             Reset
