@@ -87,6 +87,20 @@ export default function TrainerBoard({ circuit, selected, setSelected, pending, 
       return;
     }
     if (pending.dir === pin.dir) {
+      if (pending.dir === "in") {
+        const pendingSrc = wires.find((w) => w.to.part === pending.part && w.to.pin === pending.pin);
+        if (pendingSrc) {
+          circuit.connect(pendingSrc.from, { part: part.id, pin: pin.id });
+          setPending(null);
+          return;
+        }
+        const targetSrc = wires.find((w) => w.to.part === part.id && w.to.pin === pin.id);
+        if (targetSrc) {
+          circuit.connect(targetSrc.from, { part: pending.part, pin: pending.pin });
+          setPending(null);
+          return;
+        }
+      }
       setPending({ part: part.id, pin: pin.id, dir: pin.dir });
       return;
     }
